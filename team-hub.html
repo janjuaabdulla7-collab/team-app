@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pitch: #0B3D2E;
+    --pitch-light: #14532D;
+    --pitch-line: rgba(245,243,234,0.14);
+    --chalk: #F5F3EA;
+    --chalk-dim: #C9CBB8;
+    --amber: #FDB833;
+    --ink: #0C1B12;
+    --red: #E4572E;
+    --card-bg: #103828;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--pitch);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 80px);
+    color: var(--chalk);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 0 60px; }
+
+  /* SCOREBOARD HEADER — signature element */
+  header {
+    padding: 28px 20px 0;
+    text-align: center;
+  }
+  .badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    width: 46px; height: 46px;
+    border: 2.5px solid var(--amber);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    color: var(--amber);
+    flex-shrink: 0;
+  }
+  h1 {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    font-size: clamp(32px, 7vw, 52px);
+    letter-spacing: 1px;
+    margin: 0;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .tagline {
+    font-size: 13px;
+    color: var(--chalk-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* TICKER */
+  .ticker {
+    margin: 22px auto 0;
+    max-width: 620px;
+    background: var(--ink);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border: 1px solid var(--pitch-line);
+  }
+  .ticker-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .ticker-main {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--chalk);
+  }
+  .ticker-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+  .ticker-edit-btn {
+    background: none;
+    border: 1px solid var(--pitch-line);
+    color: var(--chalk-dim);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ticker-edit-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+  /* TABS */
+  nav.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 26px 20px 0;
+    border-bottom: 1px solid var(--pitch-line);
+  }
+  .tab {
+    background: none;
+    border: none;
+    color: var(--chalk-dim);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s;
+  }
+  .tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+  .tab:hover:not(.active) { color: var(--chalk); }
+
+  main { padding: 24px 20px 0; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ANNOUNCEMENTS */
+  .composer {
+    background: var(--card-bg);
+    border: 1px solid var(--pitch-line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .composer textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--chalk);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 44px;
+    outline: none;
+  }
+  .composer textarea::placeholder { color: var(--chalk-dim); }
+  .composer-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn {
+    background: var(--amber);
+    color: var(--ink);
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--chalk-dim);
+    border: 1px solid var(--pitch-line);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { color: var(--chalk); }
+
+  .post {
+    background: var(--card-bg);
+    border: 1px solid var(--pitch-line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .post.pinned { border-color: var(--amber); }
+  .post-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .post-author {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--amber);
+  }
+  .post-time {
+    font-size: 11px;
+    color: var(--chalk-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .post-text {
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .pin-tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-right: 8px;
+  }
+  .empty {
+    text-align: center;
+    color: var(--chalk-dim);
+    font-size: 13px;
+    padding: 30px 0;
+  }
+
+  /* MATCH / RSVP */
+  .match-card {
+    background: var(--card-bg);
+    border: 1px solid var(--pitch-line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .match-title { font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: .5px; margin: 0 0 4px; }
+  .match-meta { font-size: 13px; color: var(--chalk-dim); margin-bottom: 14px; }
+  .rsvp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .rsvp-btn {
+    flex: 1;
+    min-width: 90px;
+    background: transparent;
+    border: 1px solid var(--pitch-line);
+    color: var(--chalk);
+    padding: 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .rsvp-btn.yes.selected { background: #2D6A4F; border-color: #2D6A4F; }
+  .rsvp-btn.no.selected { background: var(--red); border-color: var(--red); }
+  .rsvp-btn.maybe.selected { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+
+  .rsvp-lists { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; }
+  .rsvp-col-title { color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 1px; font-size: 10px; margin-bottom: 6px; }
+  .rsvp-names span { display: block; padding: 2px 0; }
+
+  .edit-form label { display: block; font-size: 11px; color: var(--chalk-dim); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .edit-form input {
+    width: 100%;
+    background: var(--ink);
+    border: 1px solid var(--pitch-line);
+    color: var(--chalk);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+
+  /* SQUAD */
+  .squad-add { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .squad-add input {
+    background: var(--card-bg);
+    border: 1px solid var(--pitch-line);
+    color: var(--chalk);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+  .squad-add input.num { width: 60px; }
+  .squad-add input.pos { width: 100px; }
+  .squad-add input.name { flex: 1; min-width: 120px; }
+
+  .squad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 10px; }
+  .player {
+    background: var(--card-bg);
+    border: 1px solid var(--pitch-line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .player-num {
+    font-family: 'Anton', sans-serif;
+    font-size: 22px;
+    color: var(--amber);
+    min-width: 32px;
+    text-align: center;
+  }
+  .player-name { font-weight: 600; font-size: 14px; }
+  .player-pos { font-size: 11px; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: .5px; }
+  .player-remove {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--chalk-dim);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .player-remove:hover { color: var(--red); }
+
+  .name-gate {
+    max-width: 340px;
+    margin: 80px auto;
+    text-align: center;
+    padding: 0 20px;
+  }
+  .name-gate input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--pitch-line);
+    color: var(--chalk);
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    margin: 14px 0;
+    text-align: center;
+  }
+
+  .loading { text-align: center; padding: 60px 0; color: var(--chalk-dim); font-size: 13px; }
+
+  .footnote {
+    text-align: center;
+    font-size: 11px;
+    color: var(--chalk-dim);
+    margin-top: 30px;
+    padding: 0 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="root" class="loading">Loading team hub…</div>
+
+<script>
+(function(){
+
+  const state = {
+    name: null,
+    tab: 'feed',
+    announcements: [],
+    match: null,
+    rsvps: {},
+    squad: [],
+    editingMatch: false
+  };
+
+  const root = document.getElementById('root');
+
+  async function safeGet(key, shared) {
+    try {
+      const r = await window.storage.get(key, shared);
+      return r ? r.value : null;
+    } catch (e) { return null; }
+  }
+  async function safeSet(key, value, shared) {
+    try { return await window.storage.set(key, value, shared); }
+    catch (e) { console.error('storage set failed', e); return null; }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function fmtTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, {month:'short', day:'numeric'}) + ' · ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+  }
+
+  function countdownText(dateStr, timeStr) {
+    if (!dateStr) return '—';
+    const target = new Date(dateStr + 'T' + (timeStr || '00:00'));
+    const diff = target - new Date();
+    if (isNaN(diff)) return '—';
+    if (diff <= 0) return 'Kicked off';
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    if (days > 0) return days + 'd ' + hours + 'h';
+    const mins = Math.floor((diff % 3600000) / 60000);
+    return hours + 'h ' + mins + 'm';
+  }
+
+  async function init() {
+    state.name = await safeGet('profile:name', false);
+    if (!state.name) { renderNameGate(); return; }
+    await loadData();
+    render();
+  }
+
+  async function loadData() {
+    const [ann, match, squad] = await Promise.all([
+      safeGet('announcements', true),
+      safeGet('next-match', true),
+      safeGet('squad', true)
+    ]);
+    state.announcements = ann ? JSON.parse(ann) : [];
+    state.match = match ? JSON.parse(match) : null;
+    state.squad = squad ? JSON.parse(squad) : [];
+    if (state.match && state.match.id) {
+      const rsvp = await safeGet('rsvp:' + state.match.id, true);
+      state.rsvps = rsvp ? JSON.parse(rsvp) : {};
+    } else {
+      state.rsvps = {};
+    }
+  }
+
+  function renderNameGate() {
+    root.className = '';
+    root.innerHTML = `
+      <div class="name-gate">
+        <div class="badge" style="margin:0 auto 10px;">⚽</div>
+        <h1 style="font-size:26px;">Welcome</h1>
+        <p style="color:var(--chalk-dim); font-size:13px;">What's your name? This shows up on your posts and RSVPs — the rest of the team will see it too.</p>
+        <input id="name-input" placeholder="e.g. Sam Rivera" />
+        <button class="btn" id="name-save">Join team hub</button>
+      </div>
+    `;
+    document.getElementById('name-save').onclick = async () => {
+      const val = document.getElementById('name-input').value.trim();
+      if (!val) return;
+      root.className = 'loading';
+      root.textContent = 'Loading team hub…';
+      await safeSet('profile:name', val, false);
+      state.name = val;
+      await loadData();
+      render();
+    };
+    document.getElementById('name-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('name-save').click();
+    });
+  }
+
+  function render() {
+    root.className = '';
+    const m = state.match;
+    const rsvpMine = m ? state.rsvps[state.name] : null;
+
+    root.innerHTML = `
+      <div class="wrap">
+        <header>
+          <div class="badge-row">
+            <div class="badge">⚽</div>
+            <h1>Team Hub</h1>
+          </div>
+          <div class="tagline">Squad communication</div>
+          <div class="ticker">
+            <div>
+              <div class="ticker-label">Next match</div>
+              <div class="ticker-main">${m ? esc(m.opponent || 'TBD') + (m.competition ? ' · ' + esc(m.competition) : '') : 'No fixture set'}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="ticker-count">${m ? countdownText(m.date, m.time) : '—'}</div>
+              <button class="ticker-edit-btn" id="edit-match-btn">${m ? 'Edit fixture' : 'Add fixture'}</button>
+            </div>
+          </div>
+        </header>
+
+        <nav class="tabs">
+          <button class="tab ${state.tab==='feed'?'active':''}" data-tab="feed">Announcements</button>
+          <button class="tab ${state.tab==='match'?'active':''}" data-tab="match">Matchday</button>
+          <button class="tab ${state.tab==='squad'?'active':''}" data-tab="squad">Squad</button>
+        </nav>
+
+        <main>
+          <section class="panel ${state.tab==='feed'?'active':''}" id="panel-feed">
+            <div class="composer">
+              <textarea id="post-input" placeholder="Post an announcement to the team…"></textarea>
+              <div class="composer-footer">
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--chalk-dim);margin-right:auto;">
+                  <input type="checkbox" id="pin-check" style="width:auto;"/> Pin
+                </label>
+                <button class="btn" id="post-btn">Post</button>
+              </div>
+            </div>
+            <div id="feed-list"></div>
+          </section>
+
+          <section class="panel ${state.tab==='match'?'active':''}" id="panel-match">
+            ${m ? `
+              <div class="match-card">
+                <h2 class="match-title">vs ${esc(m.opponent || 'TBD')}</h2>
+                <div class="match-meta">${esc(m.competition || 'Friendly')} · ${m.date ? new Date(m.date+'T'+(m.time||'00:00')).toLocaleString(undefined,{weekday:'long', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : 'Date TBD'}${m.location ? ' · ' + esc(m.location) : ''}</div>
+                <div style="font-size:12px; color:var(--chalk-dim); margin-bottom:10px;">Your RSVP:</div>
+                <div class="rsvp-row">
+                  <button class="rsvp-btn yes ${rsvpMine==='yes'?'selected':''}" data-rsvp="yes">I'm in</button>
+                  <button class="rsvp-btn maybe ${rsvpMine==='maybe'?'selected':''}" data-rsvp="maybe">Maybe</button>
+                  <button class="rsvp-btn no ${rsvpMine==='no'?'selected':''}" data-rsvp="no">Can't make it</button>
+                </div>
+                <div class="rsvp-lists">
+                  ${['yes','maybe','no'].map(k => `
+                    <div>
+                      <div class="rsvp-col-title">${k==='yes'?'In ('+countRsvp(k)+')':k==='maybe'?'Maybe ('+countRsvp(k)+')':'Out ('+countRsvp(k)+')'}</div>
+                      <div class="rsvp-names">${Object.entries(state.rsvps).filter(([,v])=>v===k).map(([n])=>`<span>${esc(n)}</span>`).join('') || '<span style="color:var(--chalk-dim)">—</span>'}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : `<div class="empty">No fixture set yet. Tap "Add fixture" above to set the next match.</div>`}
+          </section>
+
+          <section class="panel ${state.tab==='squad'?'active':''}" id="panel-squad">
+            <div class="squad-add">
+              <input class="num" id="sq-num" placeholder="#" maxlength="3" inputmode="numeric" />
+              <input class="name" id="sq-name" placeholder="Player name" />
+              <input class="pos" id="sq-pos" placeholder="Position" />
+              <button class="btn" id="sq-add-btn">Add</button>
+            </div>
+            <div class="squad-grid" id="squad-grid"></div>
+            ${state.squad.length===0 ? '<div class="empty">No players added yet.</div>' : ''}
+          </section>
+        </main>
+
+        <div class="footnote">Posting as <strong>${esc(state.name)}</strong> · Announcements, fixtures and squad list are shared with everyone using this hub.</div>
+      </div>
+    `;
+
+    renderFeed();
+    renderSquad();
+    attachHandlers();
+  }
+
+  function countRsvp(k) {
+    return Object.values(state.rsvps).filter(v => v === k).length;
+  }
+
+  function renderFeed() {
+    const list = document.getElementById('feed-list');
+    if (!list) return;
+    const sorted = [...state.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.ts - a.ts));
+    if (sorted.length === 0) {
+      list.innerHTML = '<div class="empty">No announcements yet. Be the first to post.</div>';
+      return;
+    }
+    list.innerHTML = sorted.map(p => `
+      <div class="post ${p.pinned?'pinned':''}">
+        <div class="post-head">
+          <span class="post-author">${p.pinned?'<span class="pin-tag">Pinned</span>':''}${esc(p.author)}</span>
+          <span class="post-time">${fmtTime(p.ts)}</span>
+        </div>
+        <div class="post-text">${esc(p.text)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderSquad() {
+    const grid = document.getElementById('squad-grid');
+    if (!grid) return;
+    const sorted = [...state.squad].sort((a,b) => (Number(a.num)||999) - (Number(b.num)||999));
+    grid.innerHTML = sorted.map(p => `
+      <div class="player">
+        <div class="player-num">${esc(p.num || '–')}</div>
+        <div>
+          <div class="player-name">${esc(p.name)}</div>
+          <div class="player-pos">${esc(p.pos || '')}</div>
+        </div>
+        <button class="player-remove" data-remove="${esc(p.id)}" title="Remove">×</button>
+      </div>
+    `).join('');
+  }
+
+  function attachHandlers() {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => { state.tab = t.dataset.tab; render(); };
+    });
+
+    const postBtn = document.getElementById('post-btn');
+    if (postBtn) postBtn.onclick = async () => {
+      const input = document.getElementById('post-input');
+      const text = input.value.trim();
+      if (!text) return;
+      postBtn.disabled = true;
+      const pinned = document.getElementById('pin-check').checked;
+      const post = { id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), author: state.name, text, ts: Date.now(), pinned };
+      state.announcements.push(post);
+      await safeSet('announcements', JSON.stringify(state.announcements), true);
+      postBtn.disabled = false;
+      render();
+    };
+
+    const editBtn = document.getElementById('edit-match-btn');
+    if (editBtn) editBtn.onclick = () => openMatchEditor();
+
+    document.querySelectorAll('.rsvp-btn').forEach(b => {
+      b.onclick = async () => {
+        const choice = b.dataset.rsvp;
+        state.rsvps[state.name] = choice;
+        await safeSet('rsvp:' + state.match.id, JSON.stringify(state.rsvps), true);
+        render();
+      };
+    });
+
+    const sqAddBtn = document.getElementById('sq-add-btn');
+    if (sqAddBtn) sqAddBtn.onclick = async () => {
+      const name = document.getElementById('sq-name').value.trim();
+      if (!name) return;
+      const num = document.getElementById('sq-num').value.trim();
+      const pos = document.getElementById('sq-pos').value.trim();
+      state.squad.push({ id: 's_' + Date.now(), name, num, pos });
+      await safeSet('squad', JSON.stringify(state.squad), true);
+      render();
+      state.tab = 'squad';
+    };
+
+    document.querySelectorAll('[data-remove]').forEach(b => {
+      b.onclick = async () => {
+        state.squad = state.squad.filter(p => p.id !== b.dataset.remove);
+        await safeSet('squad', JSON.stringify(state.squad), true);
+        render();
+      };
+    });
+  }
+
+  function openMatchEditor() {
+    const m = state.match || {};
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;';
+    overlay.innerHTML = `
+      <div style="background:var(--card-bg);border:1px solid var(--pitch-line);border-radius:12px;padding:20px;max-width:360px;width:100%;">
+        <h3 style="margin:0 0 4px;font-family:'Anton',sans-serif;font-weight:400;letter-spacing:.5px;">Set next fixture</h3>
+        <div class="edit-form">
+          <label>Opponent</label>
+          <input id="f-opp" value="${esc(m.opponent||'')}" />
+          <label>Competition</label>
+          <input id="f-comp" value="${esc(m.competition||'')}" placeholder="League / Friendly / Cup" />
+          <label>Date</label>
+          <input id="f-date" type="date" value="${esc(m.date||'')}" />
+          <label>Time</label>
+          <input id="f-time" type="time" value="${esc(m.time||'')}" />
+          <label>Location</label>
+          <input id="f-loc" value="${esc(m.location||'')}" placeholder="Home ground / venue" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button class="btn-ghost" id="f-cancel">Cancel</button>
+          <button class="btn" id="f-save">Save fixture</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#f-cancel').onclick = () => overlay.remove();
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    overlay.querySelector('#f-save').onclick = async () => {
+      const newMatch = {
+        id: (state.match && state.match.id) || ('m_' + Date.now()),
+        opponent: document.getElementById('f-opp').value.trim(),
+        competition: document.getElementById('f-comp').value.trim(),
+        date: document.getElementById('f-date').value,
+        time: document.getElementById('f-time').value,
+        location: document.getElementById('f-loc').value.trim()
+      };
+      const isNewFixture = !state.match || state.match.opponent !== newMatch.opponent || state.match.date !== newMatch.date;
+      state.match = newMatch;
+      await safeSet('next-match', JSON.stringify(newMatch), true);
+      if (isNewFixture) { state.rsvps = {}; }
+      overlay.remove();
+      render();
+    };
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
